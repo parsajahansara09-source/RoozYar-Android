@@ -61,28 +61,100 @@ public class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();if(prefs!=null)scheduleAll();}
 
     private void build(){
-        ScrollView scroll=new ScrollView(this);root=column();root.setPadding(dp(18),dp(22),dp(18),dp(28));root.setBackgroundColor(BG);scroll.addView(root);setContentView(scroll);
-        LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);root.addView(brand);
-        TextView logo=text("👑  روزنگار  ✦",30,GOLD,true);brand.addView(logo);
-        TextView tagline=text("✧  برنامه‌ریز شخصی تو  ✧",13,TEAL,true);tagline.setPadding(0,dp(3),0,dp(18));root.addView(tagline);
-        Calendar now=Calendar.getInstance();int[] today=toJalali(now.get(Calendar.YEAR),now.get(Calendar.MONTH)+1,now.get(Calendar.DAY_OF_MONTH));
-        TextView date=text("امروز، "+jalaliDate(today[0],today[1],today[2]),14,MUTED,false);date.setPadding(0,0,0,dp(18));root.addView(date);
-        LinearLayout stats=new LinearLayout(this);stats.setGravity(Gravity.CENTER);stats.setPadding(0,0,0,dp(22));
-        stats.addView(stat("همه کارها",String.valueOf(tasks.size()),TEAL));stats.addView(stat("انجام‌شده",String.valueOf(countDone()),PURPLE));stats.addView(stat("باقی‌مانده",String.valueOf(tasks.size()-countDone()),GOLD));root.addView(stats);
-        TextView heading=text(editing?"✦  ویرایش برنامه":"✧  ساخت برنامه جدید  ✧",21,GOLD,true);heading.setPadding(0,dp(4),0,dp(12));root.addView(heading);
-        titleInput=edit("عنوان کار یا برنامه را بنویس…",1);root.addView(titleInput,lp(-1,dp(54),dp(9)));
-        detailsInput=edit("جزئیات کار: توضیح، آدرس، وسایل لازم یا نکات مهم…",3);root.addView(detailsInput,lp(-1,dp(112),dp(9)));
-        TextView catLabel=text("دسته‌بندی",12,MUTED,true);catLabel.setPadding(dp(2),dp(2),dp(2),dp(5));root.addView(catLabel);
-        categoryInput=spinner(new String[]{"شخصی","درس و مطالعه","کار و پروژه","سلامتی و ورزش","قرار و ملاقات","خرید و کارهای خانه","مالی","متفرقه"});root.addView(categoryInput,lp(-1,dp(49),dp(9)));
-        TextView priLabel=text("اهمیت کار",12,MUTED,true);priLabel.setPadding(dp(2),dp(2),dp(2),dp(5));root.addView(priLabel);
-        priorityInput=spinner(new String[]{"عادی","مهم","فوری"});root.addView(priorityInput,lp(-1,dp(49),dp(9)));
-        TextView dayLabel=text("تاریخ انجام (تقویم شمسی ایران)",12,MUTED,true);dayLabel.setPadding(dp(2),dp(3),dp(2),dp(5));root.addView(dayLabel);
-        dateInput=text("📅  "+jalaliDate(selectedYear,selectedMonth,selectedDay)+"     تغییر تاریخ",15,TEAL,true);dateInput.setGravity(Gravity.CENTER);dateInput.setPadding(dp(10),dp(14),dp(10),dp(14));dateInput.setBackground(outlined(PANEL2,PURPLE,18));root.addView(dateInput,lp(-1,-2,dp(13)));dateInput.setOnClickListener(v->showJalaliPicker());
-        Button save=button(editing?"✦  ذخیره تغییرات":"✦  ثبت برنامه و یادآوری ساعت ۶ صبح  ✦");root.addView(save,lp(-1,dp(56),dp(8)));save.setOnClickListener(v->saveForm());
-        if(editing){TextView cancel=text("لغو و بازگشت",13,MUTED,true);cancel.setGravity(Gravity.CENTER);root.addView(cancel,lp(-1,dp(40),dp(8)));cancel.setOnClickListener(v->{editing=false;editingId=-1;build();});}
-        TextView listTitle=text("✧  برنامه‌های من  ✧",21,GOLD,true);listTitle.setPadding(0,dp(24),0,dp(11));root.addView(listTitle);
-        list=column();root.addView(list);render();
-        TextView foot=text("♛  با برنامه‌ریزی امروز، فردایت را بساز  •  پارس",12,GOLD,true);foot.setPadding(0,dp(20),0,0);root.addView(foot);
+        ScrollView scroll=new ScrollView(this);
+        root=column();
+        root.setPadding(dp(16),dp(16),dp(16),dp(26));
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(5,5,12),Color.rgb(13,8,24),Color.rgb(4,13,18)}));
+        scroll.setFillViewport(true);
+        scroll.addView(root);
+        setContentView(scroll);
+
+        LinearLayout hero=column();
+        hero.setPadding(dp(18),dp(18),dp(18),dp(18));
+        hero.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(24,12,39),Color.rgb(5,30,31),Color.rgb(13,10,20)}));
+        ((GradientDrawable)hero.getBackground()).setCornerRadius(dp(26));
+        ((GradientDrawable)hero.getBackground()).setStroke(dp(2),GOLD);
+        root.addView(hero,lp(-1,-2,dp(16)));
+        LinearLayout brand=new LinearLayout(this);
+        brand.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        hero.addView(brand);
+        TextView crown=text("♛",35,GOLD,true);
+        crown.setGravity(Gravity.CENTER);
+        brand.addView(crown, new LinearLayout.LayoutParams(dp(48),dp(48)));
+        LinearLayout brandWords=column();
+        brandWords.setGravity(Gravity.RIGHT);
+        brand.addView(brandWords);
+        TextView logo=text("روزنگار",27,GOLD,true);
+        brandWords.addView(logo);
+        TextView signature=text("پــــارس",36,WHITE,true);
+        signature.setShadowLayer(dp(12),0,0,PURPLE);
+        brandWords.addView(signature);
+        TextView tagline=text("✦  برنامه‌ریز شخصی تو  ✦",13,TEAL,true);
+        tagline.setPadding(0,dp(6),0,dp(8));
+        hero.addView(tagline);
+        Calendar now=Calendar.getInstance();
+        int[] today=toJalali(now.get(Calendar.YEAR),now.get(Calendar.MONTH)+1,now.get(Calendar.DAY_OF_MONTH));
+        TextView date=text("امروز  •  "+jalaliDate(today[0],today[1],today[2]),14,WHITE,true);
+        hero.addView(date);
+
+        LinearLayout stats=new LinearLayout(this);
+        stats.setGravity(Gravity.CENTER);
+        stats.setPadding(0,0,0,dp(20));
+        stats.addView(stat("همه کارها",String.valueOf(tasks.size()),TEAL));
+        stats.addView(stat("انجام‌شده",String.valueOf(countDone()),PURPLE));
+        stats.addView(stat("باقی‌مانده",String.valueOf(tasks.size()-countDone()),GOLD));
+        root.addView(stats);
+
+        TextView heading=text(editing?"✦  ویرایش برنامه":"✧  ساخت برنامه جدید  ✧",21,GOLD,true);
+        heading.setPadding(dp(2),dp(5),dp(2),dp(12));
+        root.addView(heading);
+        titleInput=edit("عنوان کار یا برنامه را بنویس…",1);
+        root.addView(titleInput,lp(-1,dp(58),dp(10)));
+        detailsInput=edit("جزئیات کار: توضیح، آدرس، وسایل لازم یا نکات مهم…",3);
+        root.addView(detailsInput,lp(-1,dp(118),dp(12)));
+
+        TextView catLabel=text("◆  دسته‌بندی",13,TEAL,true);
+        catLabel.setPadding(dp(3),dp(4),dp(3),dp(6));
+        root.addView(catLabel);
+        categoryInput=spinner(new String[]{"شخصی","درس و مطالعه","کار و پروژه","سلامتی و ورزش","قرار و ملاقات","خرید و کارهای خانه","مالی","متفرقه"});
+        root.addView(categoryInput,lp(-1,dp(54),dp(11)));
+
+        TextView priLabel=text("◆  اهمیت کار",13,PURPLE,true);
+        priLabel.setPadding(dp(3),dp(4),dp(3),dp(6));
+        root.addView(priLabel);
+        priorityInput=spinner(new String[]{"عادی","مهم","فوری"});
+        root.addView(priorityInput,lp(-1,dp(54),dp(11)));
+
+        TextView dayLabel=text("◆  تاریخ انجام (تقویم شمسی ایران)",13,GOLD,true);
+        dayLabel.setPadding(dp(3),dp(4),dp(3),dp(6));
+        root.addView(dayLabel);
+        dateInput=text("▦   "+jalaliDate(selectedYear,selectedMonth,selectedDay)+"     تغییر تاریخ",15,WHITE,true);
+        dateInput.setGravity(Gravity.CENTER);
+        dateInput.setPadding(dp(10),dp(15),dp(10),dp(15));
+        dateInput.setBackground(outlined(PANEL2,PURPLE,20));
+        root.addView(dateInput,lp(-1,-2,dp(14)));
+        dateInput.setOnClickListener(v->showJalaliPicker());
+
+        Button save=button(editing?"✦  ذخیره تغییرات":"＋  افزودن برنامه");
+        root.addView(save,lp(-1,dp(60),dp(10)));
+        save.setOnClickListener(v->saveForm());
+        if(editing){
+            TextView cancel=text("لغو و بازگشت",13,MUTED,true);
+            cancel.setGravity(Gravity.CENTER);
+            root.addView(cancel,lp(-1,dp(40),dp(8)));
+            cancel.setOnClickListener(v->{editing=false;editingId=-1;build();});
+        }
+
+        TextView listTitle=text("✧  برنامه‌های من  ✧",21,GOLD,true);
+        listTitle.setPadding(dp(2),dp(20),dp(2),dp(12));
+        root.addView(listTitle);
+        list=column();
+        root.addView(list);
+        render();
+        TextView foot=text("♛  با برنامه‌ریزی امروز، فردایت را بساز  •  پارس",12,TEAL,true);
+        foot.setGravity(Gravity.CENTER);
+        foot.setPadding(0,dp(24),0,dp(4));
+        root.addView(foot);
     }
     private Spinner spinner(String[] items){Spinner s=new Spinner(this);ArrayAdapter<String>a=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,items){@Override public View getView(int p,View c,android.view.ViewGroup parent){TextView v=(TextView)super.getView(p,c,parent);v.setTextColor(WHITE);v.setTextSize(14);v.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);return v;}@Override public View getDropDownView(int p,View c,android.view.ViewGroup parent){TextView v=(TextView)super.getDropDownView(p,c,parent);v.setTextColor(WHITE);v.setBackgroundColor(PANEL);v.setPadding(dp(14),dp(12),dp(14),dp(12));v.setGravity(Gravity.RIGHT);return v;}};a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);s.setAdapter(a);s.setPadding(dp(8),0,dp(8),0);s.setBackground(outlined(PANEL,GOLD,18));return s;}
     private View stat(String label,String value,int accent){LinearLayout b=column();b.setGravity(Gravity.CENTER);b.setPadding(dp(6),dp(13),dp(6),dp(13));b.setBackground(outlined(PANEL,accent,18));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(4),0,dp(4),0);b.setLayoutParams(p);TextView n=text(value,22,accent,true);n.setGravity(Gravity.CENTER);TextView l=text(label,11,MUTED,false);l.setGravity(Gravity.CENTER);b.addView(n);b.addView(l);return b;}
