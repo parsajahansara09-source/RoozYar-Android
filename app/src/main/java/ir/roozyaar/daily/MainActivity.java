@@ -29,6 +29,7 @@ public class MainActivity extends Activity {
     private int selectedYear,selectedMonth,selectedDay;
     private SharedPreferences prefs;
     private boolean editing=false;
+    private boolean exactPromptShown=false;
     private long editingId=-1;
 
     private static class Task {
@@ -57,6 +58,8 @@ public class MainActivity extends Activity {
     private LinearLayout.LayoutParams lp(int w,int h,int bottom){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w,h);p.setMargins(0,0,0,dp(bottom));return p;}
     private EditText edit(String hint,int lines){EditText e=new EditText(this);e.setTextColor(WHITE);e.setHintTextColor(MUTED);e.setHint(hint);e.setTextSize(14);e.setPadding(dp(14),dp(10),dp(14),dp(10));e.setGravity(Gravity.RIGHT|Gravity.TOP);e.setBackground(outlined(PANEL,Color.rgb(48,65,88),14));e.setSingleLine(lines==1);if(lines>1){e.setMinLines(lines);e.setMaxLines(5);}return e;}
     private Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(BG);b.setTextSize(14);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);b.setBackground(shape(GOLD,14));return b;}
+    @Override protected void onResume(){super.onResume();if(prefs!=null)scheduleAll();}
+
     private void build(){
         ScrollView scroll=new ScrollView(this);root=column();root.setPadding(dp(18),dp(20),dp(18),dp(25));root.setBackgroundColor(BG);scroll.addView(root);setContentView(scroll);
         LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);root.addView(brand);
@@ -106,7 +109,16 @@ public class MainActivity extends Activity {
     private long alarmTime(Task t){int[] g=toGregorian(t.year,t.month,t.day);Calendar c=Calendar.getInstance();c.clear();c.set(g[0],g[1]-1,g[2],6,0,0);return c.getTimeInMillis();}
     private void schedule(Task t){
         if(t.done)return;long when=alarmTime(t);if(when<System.currentTimeMillis())return;
-        AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);Intent i=new Intent(this,ReminderReceiver.class);i.setAction("ir.roozyaar.REMINDER."+t.id);i.putExtra("task_id",t.id);i.putExtra("title",t.title);i.putExtra("details",t.details);i.putExtra("category",t.category);
+        AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);
+        if(Build.VERSION.SDK_INT>=31 && !am.canScheduleExactAlarms() && !exactPromptShown){
+            exactPromptShown=true;
+            new AlertDialog.Builder(this).setTitle("فعال‌سازی یادآوری دقیق")
+                .setMessage("برای نمایش اعلان دقیقاً ساعت ۶ صبح، اجازه «هشدارها و یادآوری‌ها» را فعال کن. بدون این اجازه ممکن است اعلان کمی دیرتر نمایش داده شود.")
+                .setNegativeButton("فعلاً نه",null)
+                .setPositiveButton("رفتن به تنظیمات",(d,w)->{try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:"+getPackageName())));}catch(Exception ignored){}})
+                .show();
+        }
+        Intent i=new Intent(this,ReminderReceiver.class);i.setAction("ir.roozyaar.REMINDER."+t.id);i.putExtra("task_id",t.id);i.putExtra("title",t.title);i.putExtra("details",t.details);i.putExtra("category",t.category);
         PendingIntent pi=PendingIntent.getBroadcast(this,(int)(t.id^(t.id>>>32)),i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         try{if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when,pi);else am.setExact(AlarmManager.RTC_WAKEUP,when,pi);}
         catch(SecurityException ex){if(Build.VERSION.SDK_INT>=23)am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when,pi);else am.set(AlarmManager.RTC_WAKEUP,when,pi);}
